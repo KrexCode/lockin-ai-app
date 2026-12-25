@@ -37,6 +37,7 @@ class SecurityCorsTest {
         List<String> allowed = cors.getAllowedOrigins();
         assertNotNull(allowed);
         assertFalse(allowed.contains("*"));
+        assertTrue(allowed.contains("https://stay-lockin.vercel.app"));
         assertTrue(allowed.contains("https://lockin-ai-app.onrender.com"));
         assertTrue(allowed.contains("http://192.168.1.112:5173"));
         assertTrue(allowed.contains("http://192.168.1.112"));

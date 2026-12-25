@@ -104,6 +104,7 @@ public class SecurityConfig {
     }
 
     private static final List<String> DEFAULT_ALLOWED_ORIGINS = List.of(
+            "https://stay-lockin.vercel.app",
             "https://lockin-ai-app.onrender.com",
             "https://lockin-frontend.onrender.com",
             "http://192.168.1.112:5173",
@@ -130,7 +131,7 @@ public class SecurityConfig {
         config.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/api/**", config);
+        source.registerCorsConfiguration("/**", config);
         return source;
     }
 
