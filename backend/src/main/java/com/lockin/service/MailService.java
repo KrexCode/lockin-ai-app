@@ -50,6 +50,11 @@ public class MailService {
         boolean smtpConfigured = hasHost && (isLocalRelay || hasCreds);
         boolean devMode = appProperties.getMail().isDevMode() || !smtpConfigured;
 
+        if (devMode) {
+            log.info("[DEV MAIL MODE] {} OTP for {} -> {} (SMTP send skipped)", purpose, toEmail, otpCode);
+            return new MailResult(true, otpCode);
+        }
+
         String subject = purpose == OtpPurpose.REGISTER
                 ? "LockIn — Verify Your Account (OTP Code)"
                 : "LockIn — Password Reset Code";
@@ -84,40 +89,36 @@ public class MailService {
         String htmlBody = buildHtmlOtpEmail(greeting, actionText, otpCode, ttlMinutes, maxAttempts);
 
         JavaMailSender sender = mailSenderProvider.getIfAvailable();
-        if (smtpConfigured && sender != null) {
-            normalizeGmailAppPasswordIfNeeded(sender);
-            String fromAddress = resolveFromAddress();
-            try {
-                MimeMessage mimeMessage = sender.createMimeMessage();
-                if (mimeMessage != null) {
-                    MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, StandardCharsets.UTF_8.name());
-                    setFromSafe(helper, fromAddress);
-                    helper.setTo(toEmail);
-                    helper.setSubject(subject);
-                    helper.setText(plainBody, htmlBody);
-                    sender.send(mimeMessage);
-                } else {
-                    SimpleMailMessage message = new SimpleMailMessage();
-                    message.setFrom(fromAddress);
-                    message.setTo(toEmail);
-                    message.setSubject(subject);
-                    message.setText(plainBody);
-                    sender.send(message);
-                }
-                log.info("Dispatched {} OTP email to {}", purpose, toEmail);
-            } catch (MailException | MessagingException ex) {
-                if (!devMode) {
-                    log.error("Failed to send {} OTP email to {}", purpose, toEmail, ex);
-                    throw new ApiException(HttpStatus.BAD_GATEWAY,
-                            "Could not send verification email right now. Please verify SMTP settings or try again.");
-                }
-                log.warn("SMTP send skipped/failed in dev mode for {} ({}): {}", toEmail, purpose, ex.getMessage());
-            }
+        if (sender == null) {
+            log.error("JavaMailSender bean unavailable even though SMTP is configured (host={})", mailHost);
+            throw new ApiException(HttpStatus.BAD_GATEWAY,
+                    "Mail sender is not initialized. Please verify SMTP settings or try again.");
         }
 
-        if (devMode) {
-            log.info("[DEV MAIL MODE] {} OTP for {} -> {}", purpose, toEmail, otpCode);
-            return new MailResult(true, otpCode);
+        normalizeGmailAppPasswordIfNeeded(sender);
+        String fromAddress = resolveFromAddress();
+        try {
+            MimeMessage mimeMessage = sender.createMimeMessage();
+            if (mimeMessage != null) {
+                MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, StandardCharsets.UTF_8.name());
+                setFromSafe(helper, fromAddress);
+                helper.setTo(toEmail);
+                helper.setSubject(subject);
+                helper.setText(plainBody, htmlBody);
+                sender.send(mimeMessage);
+            } else {
+                SimpleMailMessage message = new SimpleMailMessage();
+                message.setFrom(fromAddress);
+                message.setTo(toEmail);
+                message.setSubject(subject);
+                message.setText(plainBody);
+                sender.send(message);
+            }
+            log.info("Dispatched {} OTP email to {}", purpose, toEmail);
+        } catch (MailException | MessagingException ex) {
+            log.error("Failed to send {} OTP email to {}", purpose, toEmail, ex);
+            throw new ApiException(HttpStatus.BAD_GATEWAY,
+                    "Could not send verification email right now. Please verify SMTP settings or try again.");
         }
 
         return new MailResult(false, null);

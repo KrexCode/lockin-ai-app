@@ -11,7 +11,7 @@ import {
   Trophy,
   Plus,
 } from 'lucide-react';
-import { authApi, workspaceApi, aiApi, setSessionExpiredHandler } from './services/apiClient';
+import { authApi, workspaceApi, aiApi, healthApi, setSessionExpiredHandler } from './services/apiClient';
 import {
   addDays,
   todayISO,
@@ -430,6 +430,18 @@ export default function App() {
       active = false;
     };
   }, [handleAuthenticatedSuccess]);
+
+  // Keep-alive / health ping every 2 minutes while the app tab is visible
+  useEffect(() => {
+    const HEALTH_PING_MS = 2 * 60 * 1000;
+    const pingHealth = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      healthApi.ping().catch(() => {});
+    };
+    pingHealth();
+    const timer = setInterval(pingHealth, HEALTH_PING_MS);
+    return () => clearInterval(timer);
+  }, []);
 
   // Strict client-side 24-hour expiration timer (never extends session)
   useEffect(() => {

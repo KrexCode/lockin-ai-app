@@ -171,3 +171,16 @@ export const aiApi = {
     );
   },
 };
+
+export const healthApi = {
+  async ping() {
+    const res = await fetch(`${API_BASE}/api/health?t=${Date.now()}`, {
+      method: 'GET',
+      cache: 'no-store',
+    });
+    if (!res.ok) {
+      throw new ApiError('Health check failed.', res.status);
+    }
+    return res.json().catch(() => ({ status: 'UP' }));
+  },
+};

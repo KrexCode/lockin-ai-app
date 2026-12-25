@@ -27,6 +27,25 @@ class MailServiceTest {
     }
 
     @Test
+    void skipsSmtpCompletelyWhenDevModeIsTrueEvenIfSmtpIsConfigured() {
+        AppProperties props = new AppProperties();
+        props.getMail().setDevMode(true);
+        props.getMail().setFrom("noreply.ictinfracon.develper@gmail.com");
+
+        JavaMailSender sender = mock(JavaMailSender.class);
+        MailService service = new MailService(providerOf(sender), props);
+        ReflectionTestUtils.setField(service, "mailHost", "smtp.gmail.com");
+        ReflectionTestUtils.setField(service, "mailUsername", "noreply.ictinfracon.develper@gmail.com");
+        ReflectionTestUtils.setField(service, "mailPassword", "app-password-here");
+
+        MailService.MailResult result = service.sendOtpEmail("user@example.com", "Kishan", "998877", OtpPurpose.REGISTER);
+
+        assertTrue(result.devMode());
+        assertEquals("998877", result.devOtp());
+        verifyNoInteractions(sender);
+    }
+
+    @Test
     void returnsDevOtpWhenSmtpCredentialsAreBlankEvenIfDevModeIsFalse() {
         AppProperties props = new AppProperties();
         props.getMail().setDevMode(false);
