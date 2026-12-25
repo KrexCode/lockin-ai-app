@@ -25,8 +25,11 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.net.URI;
 import java.time.Instant;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 @Configuration
 @EnableWebSecurity
@@ -100,23 +103,62 @@ public class SecurityConfig {
         };
     }
 
+    private static final List<String> DEFAULT_ALLOWED_ORIGINS = List.of(
+            "https://lockin-ai-app.onrender.com",
+            "https://lockin-frontend.onrender.com",
+            "http://192.168.1.112:5173",
+            "http://192.168.1.112",
+            "https://192.168.1.112:5173",
+            "https://192.168.1.112",
+            "http://localhost:5173",
+            "http://127.0.0.1:5173"
+    );
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        List<String> origins = appProperties.getCors().getAllowedOrigins().stream()
-                .map(String::trim)
-                .map(origin -> origin.replaceAll("/+$", ""))
-                .filter(s -> !s.isBlank() && !"*".equals(s))
-                .distinct()
-                .toList();
-        config.setAllowedOrigins(origins);
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("Content-Type", "Authorization", "Accept", "Cache-Control", "X-Requested-With"));
+        Set<String> originSet = new LinkedHashSet<>(DEFAULT_ALLOWED_ORIGINS);
+        if (appProperties.getCors().getAllowedOrigins() != null) {
+            for (String raw : appProperties.getCors().getAllowedOrigins()) {
+                addNormalizedOrigin(originSet, raw);
+            }
+        }
+        config.setAllowedOrigins(List.copyOf(originSet));
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
+        config.setAllowedHeaders(List.of("Content-Type", "Authorization", "Accept", "Cache-Control", "X-Requested-With", "Origin"));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", config);
         return source;
+    }
+
+    private static void addNormalizedOrigin(Set<String> target, String raw) {
+        if (raw == null) return;
+        String trimmed = raw.trim().replaceAll("/+$", "");
+        if (trimmed.isBlank() || "*".equals(trimmed)) return;
+
+        if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) {
+            target.add("http://" + trimmed);
+            target.add("https://" + trimmed);
+            if (!trimmed.contains(":")) {
+                target.add("http://" + trimmed + ":5173");
+            }
+            return;
+        }
+
+        try {
+            URI uri = URI.create(trimmed);
+            if (uri.getScheme() != null && uri.getHost() != null) {
+                String origin = uri.getScheme().toLowerCase() + "://" + uri.getHost().toLowerCase()
+                        + (uri.getPort() > 0 ? ":" + uri.getPort() : "");
+                target.add(origin);
+                return;
+            }
+        } catch (IllegalArgumentException ignored) {
+            // Fall through to trimmed origin string if URI parsing fails
+        }
+        target.add(trimmed);
     }
 }
