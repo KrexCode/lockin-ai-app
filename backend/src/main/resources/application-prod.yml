@@ -1,0 +1,49 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  shutdown: graceful
+  compression:
+    enabled: true
+    mime-types: application/json,text/plain
+    min-response-size: 1024
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+
+spring:
+  lifecycle:
+    timeout-per-shutdown-graceful: 20s
+
+  datasource:
+    hikari:
+      maximum-pool-size: ${HIKARI_MAX_POOL_SIZE:10}
+      minimum-idle: ${HIKARI_MIN_IDLE:1}
+      connection-timeout: 30000
+      idle-timeout: 300000
+      max-lifetime: 600000
+      keepalive-time: 120000
+
+  jpa:
+    open-in-view: false
+    show-sql: false
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+
+app:
+  cors:
+    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:5173}
+  mail:
+    dev-mode: ${APP_MAIL_DEV_MODE:false}
+    from: ${APP_MAIL_FROM:no-reply@lockin.app}
+  session:
+    cookie-name: lockin_session
+    ttl-hours: 24
+    cookie-secure: ${APP_COOKIE_SECURE:true}
+    cookie-same-site: ${APP_COOKIE_SAME_SITE:None}
+
+logging:
+  level:
+    root: INFO
+    com.lockin: INFO
+    org.hibernate.SQL: WARN

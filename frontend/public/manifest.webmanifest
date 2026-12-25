@@ -1,0 +1,18 @@
+{
+  "name": "LockIn — Daily Personal Progress Tracker",
+  "short_name": "LockIn",
+  "description": "Tactile whiteboard & pinned sticky notes tracker for daily habits, tasks, and timed challenges.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f9fc",
+  "theme_color": "#6366f1",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/lockin-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

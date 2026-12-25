@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:lockin_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+  flyway:
+    enabled: false
+
+app:
+  cors:
+    allowed-origins: http://localhost:5173
+  mail:
+    dev-mode: true
+    from: no-reply@lockin.test
+  session:
+    cookie-name: lockin_session
+    ttl-hours: 24
+    cookie-secure: false
+  otp:
+    ttl-minutes: 10
+    max-attempts: 5
+    resend-cooldown-seconds: 0

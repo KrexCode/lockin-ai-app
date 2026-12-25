@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    margin: 0;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Studio Whiteboard & Midnight Glass Board dot-grid surfaces */
+.wb-light-dotgrid {
+  background-color: #f7f9fc;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(254, 240, 138, 0.22), transparent 38%),
+    radial-gradient(circle at 88% 12%, rgba(186, 230, 253, 0.28), transparent 36%),
+    radial-gradient(circle at 80% 88%, rgba(233, 213, 255, 0.22), transparent 40%),
+    radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+}
+
+.wb-dark-dotgrid {
+  background-color: #0e1525;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Safe-area & dynamic viewport helpers */
+.min-h-dvh {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.sheet-max-h {
+  max-height: 90vh;
+  max-height: 90dvh;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.bottom-dock-offset {
+  bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+/* Smooth horizontal snap scrollbars hidden cleanly */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Sleek scrollable content area scrollbar */
+.app-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+.app-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.app-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.app-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.32);
+  border-radius: 9999px;
+}
+.app-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.55);
+}
+
+/* Subtle paper corner fold shadow on sticky notes */
+.sticky-paper-shadow-light {
+  box-shadow:
+    0 6px 16px -6px rgba(15, 23, 42, 0.14),
+    0 2px 6px -2px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.sticky-paper-shadow-dark {
+  box-shadow:
+    0 14px 30px -14px rgba(0, 0, 0, 0.85),
+    0 2px 10px -4px rgba(99, 102, 241, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
