@@ -57,7 +57,7 @@ app:
   cors:
     allowed-origins: ${APP_CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,https://stay-lockin.vercel.app/,https://stay-lockin.vercel.app,https://lockin-ai-app.onrender.com,https://lockin-ai-app.onrender.com/}
   mail:
-    dev-mode: ${APP_MAIL_DEV_MODE:true}
+    dev-mode: ${APP_MAIL_DEV_MODE:false}
     from: ${APP_MAIL_FROM:no-reply@lockin.app}
   session:
     cookie-name: lockin_session
